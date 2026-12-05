@@ -10,9 +10,9 @@ app.use(cookieSession({
   maxAge: 24 * 60 * 60 * 1000
 }));
 
-const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
-const CLIENT_SECRET = process.env.DISCORD_CLIENT_SECRET;
-const REDIRECT_URI = process.env.REDIRECT_URI;
+const CLIENT_ID = (process.env.DISCORD_CLIENT_ID || '').trim();
+const CLIENT_SECRET = (process.env.DISCORD_CLIENT_SECRET || '').trim();
+const REDIRECT_URI = (process.env.REDIRECT_URI || '').trim();
 
 let keys = [{ key: 'KEY-TEST-1234', hwid: 'Unbound', status: 'Active' }];
 
