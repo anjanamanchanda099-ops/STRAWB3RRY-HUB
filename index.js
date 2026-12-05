@@ -6,13 +6,14 @@ const app = express();
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieSession({
   name: 'session',
-  keys: [process.env.SESSION_SECRET || 'super_secret_key_123'],
+  keys: ['strawberry_secret_key_999'],
   maxAge: 24 * 60 * 60 * 1000
 }));
 
-const CLIENT_ID = (process.env.DISCORD_CLIENT_ID || '').trim();
-const CLIENT_SECRET = (process.env.DISCORD_CLIENT_SECRET || '').trim();
-const REDIRECT_URI = (process.env.REDIRECT_URI || '').trim();
+// Automatically strip any hidden spaces or newlines from Railway variables
+const CLIENT_ID = (process.env.DISCORD_CLIENT_ID || '').replace(/\s+/g, '');
+const CLIENT_SECRET = (process.env.DISCORD_CLIENT_SECRET || '').replace(/\s+/g, '');
+const REDIRECT_URI = (process.env.REDIRECT_URI || '').replace(/\s+/g, '');
 
 let keys = [{ key: 'KEY-TEST-1234', hwid: 'Unbound', status: 'Active' }];
 
@@ -30,7 +31,6 @@ app.get('/', (req, res) => {
         h1 { font-size:28px; margin-bottom:10px; }
         p { color:#a1a1aa; font-size:15px; line-height:1.5; margin-bottom:28px; }
         .btn { display:block; background:#5865F2; color:#fff; text-decoration:none; padding:14px; border-radius:10px; font-weight:600; font-size:16px; }
-        .btn:hover { background:#4752C4; }
       </style>
     </head>
     <body>
@@ -46,6 +46,9 @@ app.get('/', (req, res) => {
 });
 
 app.get('/login', (req, res) => {
+  if (!CLIENT_ID || !REDIRECT_URI.startsWith('http')) {
+    return res.send(`Config Error: CLIENT_ID="${CLIENT_ID}" REDIRECT_URI="${REDIRECT_URI}"`);
+  }
   const url = `https://discord.com{CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=code&scope=identify%20guilds`;
   res.redirect(url);
 });
@@ -69,7 +72,7 @@ app.get('/callback', async (req, res) => {
     req.session.user = userRes.data;
     res.redirect('/dashboard');
   } catch (err) {
-    res.send('Discord Login Error: Check your Client ID, Secret, and Redirect URI.');
+    res.send('Discord Login Error: ' + (err.response?.data?.error_description || err.message));
   }
 });
 
